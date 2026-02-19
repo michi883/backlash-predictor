@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Backlash Predictor — Campaign Risk Analysis</title>
+  <meta name="description"
+    content="AI-powered campaign stress-testing. Analyze messaging risk across audience segments before launch." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+</head>
+
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header id="header">
+      <div class="header-inner">
+        <div class="logo">
+          <svg class="logo-svg" width="32" height="32" viewBox="0 0 32 32" fill="none"
+            xmlns="http://www.w3.org/2000/svg">
+            <path d="M16 2L4 8V16C4 23.2 9.12 29.84 16 31C22.88 29.84 28 23.2 28 16V8L16 2Z"
+              fill="url(#shield-gradient)" opacity="0.15" stroke="url(#shield-gradient)" stroke-width="1.5" />
+            <path class="pulse-wave" d="M10 16H13L14.5 12L16 20L17.5 14L19 16H22" stroke="url(#shield-gradient)"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            <defs>
+              <linearGradient id="shield-gradient" x1="4" y1="2" x2="28" y2="31">
+                <stop offset="0%" stop-color="#818cf8" />
+                <stop offset="100%" stop-color="#6366f1" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <h1>Backlash Predictor</h1>
+        </div>
+        <p class="tagline">Stress-test campaign messaging before launch</p>
+      </div>
+    </header>
+
+    <!-- Sticky Risk Badge (shown during results) -->
+    <div id="sticky-badge" class="sticky-badge hidden">
+      <div class="sticky-badge-inner">
+        <svg class="sticky-logo" width="18" height="18" viewBox="0 0 32 32" fill="none">
+          <path d="M16 2L4 8V16C4 23.2 9.12 29.84 16 31C22.88 29.84 28 23.2 28 16V8L16 2Z" fill="url(#sb-g)"
+            opacity="0.3" stroke="url(#sb-g)" stroke-width="1.5" />
+          <defs>
+            <linearGradient id="sb-g" x1="4" y1="2" x2="28" y2="31">
+              <stop offset="0%" stop-color="#818cf8" />
+              <stop offset="100%" stop-color="#6366f1" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="sticky-label">Backlash Score</span>
+        <span id="sticky-score" class="sticky-score">0</span>
+      </div>
+    </div>
+
+    <!-- Input Section -->
+    <section id="input-section" class="section">
+      <div class="container">
+        <h2 class="section-title">Campaign Input</h2>
+        <p class="section-desc">Paste your campaign text or upload an asset to analyze</p>
+
+        <!-- Demo Samples -->
+        <div id="demo-samples" class="demo-samples">
+          <span class="demo-label">Quick Demo</span>
+          <div id="demo-buttons" class="demo-buttons"></div>
+        </div>
+
+        <!-- Input Tabs -->
+        <div class="input-tabs">
+          <button class="input-tab active" data-tab="text" id="tab-text">Paste Text</button>
+          <button class="input-tab" data-tab="upload" id="tab-upload">Upload File</button>
+          <div class="tab-indicator" id="tab-indicator"></div>
+        </div>
+
+        <!-- Text Panel -->
+        <div id="panel-text" class="tab-panel active">
+          <textarea id="text-input" class="text-input"
+            placeholder="Paste your campaign copy, ad text, social media post, or press release here..."
+            rows="8"></textarea>
+          <div class="char-count" id="char-count">0 characters</div>
+        </div>
+
+        <!-- Upload Panel -->
+        <div id="panel-upload" class="tab-panel">
+          <div id="upload-area" class="upload-area">
+            <input type="file" id="file-input" accept="image/*,.pdf" hidden />
+            <div class="upload-content" id="upload-content">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <p>Click to upload an image or PDF</p>
+              <span class="upload-hint">JPG, PNG, WebP, GIF, PDF • Max 10MB</span>
+            </div>
+          </div>
+          <!-- File Preview -->
+          <div id="file-preview" class="file-preview hidden">
+            <img id="preview-image" class="preview-image" alt="Preview" />
+            <div id="preview-info" class="preview-info">
+              <span id="preview-name"></span>
+              <button id="clear-file" class="btn-icon" title="Remove file">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analyze Button -->
+        <button id="analyze-btn" class="btn-primary" disabled>
+          <span class="btn-text" id="btn-text">Analyze Campaign</span>
+          <div class="btn-loading-bar" id="btn-loading-bar"></div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Loading State -->
+    <section id="loading-section" class="section hidden">
+      <div class="container loading-container">
+        <div class="loading-spinner"></div>
+        <p id="loading-stage" class="loading-stage">Initializing analysis...</p>
+        <div class="loading-steps">
+          <div id="step-extract" class="loading-step">
+            <span class="step-dot"></span>
+            <span>Extracting content</span>
+          </div>
+          <div id="step-evaluate" class="loading-step">
+            <span class="step-dot"></span>
+            <span>Evaluating audiences & scoring risks</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section id="results-section" class="section hidden">
+      <div class="container">
+
+        <!-- Hero Score -->
+        <div id="hero-score" class="hero-score">
+          <div class="hero-score-inner">
+            <div class="hero-number-wrap">
+              <span id="hero-score-value" class="hero-number">0</span>
+              <span class="hero-max">/100</span>
+            </div>
+            <p id="hero-score-label" class="hero-label">Overall Backlash Risk</p>
+          </div>
+        </div>
+
+        <!-- Verdict Banner -->
+        <div id="verdict-banner" class="verdict-banner">
+          <p id="verdict-text" class="verdict-text"></p>
+        </div>
+
+        <!-- Risk Fingerprint + Gauges -->
+        <div class="risk-visual-row">
+          <!-- Radar Chart -->
+          <div class="risk-fingerprint">
+            <h3 class="subsection-title">Risk Fingerprint</h3>
+            <canvas id="radar-canvas" width="420" height="420"></canvas>
+          </div>
+          <!-- Radial Gauges -->
+          <div class="risk-gauges">
+            <h3 class="subsection-title">Risk Breakdown</h3>
+            <div class="gauges-grid">
+              <div class="gauge-item">
+                <canvas class="gauge-canvas" id="gauge-overclaim" width="120" height="120"></canvas>
+                <div class="gauge-label">Overclaim</div>
+                <div class="gauge-value" id="gval-overclaim">0</div>
+              </div>
+              <div class="gauge-item">
+                <canvas class="gauge-canvas" id="gauge-tone" width="120" height="120"></canvas>
+                <div class="gauge-label">Tone Mismatch</div>
+                <div class="gauge-value" id="gval-tone">0</div>
+              </div>
+              <div class="gauge-item">
+                <canvas class="gauge-canvas" id="gauge-authenticity" width="120" height="120"></canvas>
+                <div class="gauge-label">Authenticity</div>
+                <div class="gauge-value" id="gval-authenticity">0</div>
+              </div>
+              <div class="gauge-item">
+                <canvas class="gauge-canvas" id="gauge-inclusivity" width="120" height="120"></canvas>
+                <div class="gauge-label">Inclusivity</div>
+                <div class="gauge-value" id="gval-inclusivity">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Campaign Anatomy (Accordion) -->
+        <div id="extraction-panel" class="card">
+          <h3 class="card-title">🔬 Campaign Anatomy</h3>
+          <div id="extraction-content" class="accordion"></div>
+        </div>
+
+        <!-- Audience Cards -->
+        <div id="audience-section">
+          <h3 class="subsection-title">👥 Audience Segment Analysis</h3>
+          <div id="audience-cards" class="audience-grid"></div>
+        </div>
+
+        <!-- High Risk Phrases (with inline rewrites) -->
+        <div id="phrases-section" class="card">
+          <h3 class="card-title">⚠️ High-Risk Phrases</h3>
+          <div id="phrases-list" class="phrases-list"></div>
+        </div>
+
+        <!-- Comparison (shown after re-analysis) -->
+        <div id="comparison-section" class="comparison hidden">
+          <h3 class="subsection-title">📊 Before vs After</h3>
+          <div id="comparison-content" class="comparison-grid"></div>
+        </div>
+
+        <!-- Actions -->
+        <div class="results-actions">
+          <button id="export-btn" class="btn-secondary">📄 Export Report</button>
+          <button id="share-btn" class="btn-secondary">🔗 Share Results</button>
+          <button id="new-analysis-btn" class="btn-secondary">↻ New Analysis</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>Built for teams who'd rather be ready than sorry</p>
+    </footer>
+  </div>
+
+  <!-- Share Canvas (offscreen) -->
+  <canvas id="share-canvas" width="1200" height="630" style="display:none;"></canvas>
+
+  <script type="module" src="/main.js"></script>
+</body>
+
+</html>

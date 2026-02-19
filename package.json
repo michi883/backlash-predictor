@@ -1,0 +1,15 @@
+{
+  "name": "backlash-predictor-root",
+  "version": "1.0.0",
+  "description": "Root project for Backlash Predictor",
+  "scripts": {
+    "dev": "concurrently \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "deploy:backend": "gcloud builds submit --tag us-central1-docker.pkg.dev/backlash-predictor/backlash-repo/api backend && gcloud run deploy backlash-predictor-api --image us-central1-docker.pkg.dev/backlash-predictor/backlash-repo/api --region us-central1 --allow-unauthenticated",
+    "deploy:frontend": "npm install --prefix frontend && npm run build --prefix frontend && firebase deploy --only hosting",
+    "deploy": "npm run deploy:backend && npm run deploy:frontend",
+    "postinstall": "npm install --prefix backend && npm install --prefix frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

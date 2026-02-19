@@ -1,0 +1,7 @@
+.git
+.gitignore
+node_modules/
+frontend/
+npm-debug.log
+firebase.json
+README.md
